@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Check, RotateCcw, ScanFace } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useFacePhotos, useMissingFaces, useReviewFace } from "./hooks";
+import { useQuery } from "@tanstack/react-query";
+import { listCaptureProblems } from "./api";
 import type { FacePhotoRow } from "./api";
 import { AuthImage } from "@/components/face/AuthImage";
 import { Button } from "@/components/ui/button";
@@ -56,6 +58,7 @@ export function FacePhotoQueue() {
 
   if (isLoading) return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-80 rounded-xl" />)}</div>;
 
+  const problemsList = <CaptureProblems />;
   const missingList = missing && missing.length > 0 && (
     <details className="rounded-xl border bg-card">
       <summary className="cursor-pointer px-5 py-3.5 text-sm font-medium">
@@ -78,6 +81,7 @@ export function FacePhotoQueue() {
       <>
       {filter}
       {missingList}
+      {problemsList}
       <div className="flex flex-col items-center rounded-xl border border-dashed py-16 text-center">
         <ScanFace className="h-7 w-7 text-muted-foreground" />
         <p className="mt-3 text-sm font-medium">{view === "PENDING" ? "No face photos waiting" : view === "APPROVED" ? "No approved face photos yet" : "No retakes asked for"}</p>
@@ -91,6 +95,7 @@ export function FacePhotoQueue() {
     <>
       {filter}
       {missingList}
+      {problemsList}
       <p className="text-sm text-muted-foreground">
         {view !== "PENDING" ? (view === "APPROVED" ? "Check-in selfies are matched to these photos. Ask for a retake if one isn't right." : "These interns were asked for a new photo and haven't sent one yet.") : <>Approve the photo if it&apos;s clearly the person you met. Their check-in selfies are matched to it from then on.</>}
       </p>
@@ -105,6 +110,11 @@ export function FacePhotoQueue() {
                   <Link href={`/interns/${r.internId}`} className="font-medium hover:underline">{name}</Link>
                   <p className="text-xs text-muted-foreground">
                     Sent {fmtDate(r.submittedAt)}
+                    {r.needsVisualCheck && (
+                      <span className="mt-1 block font-medium text-warning-foreground">
+                        {r.capture === "PHOTO" ? "Normal photo (the live check didn't work on their phone)" : "Blink or live-face check not confirmed"}: check it&apos;s them by eye
+                      </span>
+                    )}
                     {r.status === "APPROVED" && r.reviewedAt && ` · approved ${fmtDate(r.reviewedAt)}`}
                   </p>
                   {r.status === "REJECTED" && r.rejectionReason && <p className="mt-1 text-xs text-warning-foreground">Asked: {r.rejectionReason}</p>}
@@ -156,5 +166,35 @@ export function FacePhotoQueue() {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/** Why face photos are failing on interns' phones (last 7 days), so HR can help or tell us. */
+function CaptureProblems() {
+  const { data } = useQuery({ queryKey: ["face", "problems"], queryFn: async () => (await listCaptureProblems()).data?.problems ?? [], staleTime: 60_000 });
+  if (!data?.length) return null;
+  const people = new Set(data.map((p) => p.intern?._id)).size;
+  const stepText: Record<string, string> = { camera: "camera wouldn't open", load: "face check wouldn't load", detect: "face check crashed", position: "couldn't find a clear face", blink: "waiting for a blink", hold: "holding still", photo: "used a normal photo" };
+  return (
+    <details className="rounded-xl border bg-card">
+      <summary className="cursor-pointer px-5 py-3.5 text-sm font-medium">
+        Camera problems this week: {people} intern{people === 1 ? "" : "s"}
+      </summary>
+      <ul className="max-h-80 divide-y overflow-y-auto border-t">
+        {data.map((p, i) => (
+          <li key={i} className="px-5 py-2.5 text-sm">
+            <span className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="font-medium">{p.intern ? `${p.intern.firstName} ${p.intern.lastName}` : "Intern"}</span>
+              <span className="text-xs text-muted-foreground">{new Date(p.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+            </span>
+            <span className="block text-xs text-muted-foreground">
+              {p.context === "CHECK_IN" ? "Check-in" : "Face photo"} · {p.outcome === "FALLBACK" ? "sent a normal photo instead" : stepText[p.step] ?? p.step}
+              {p.loadMs ? ` · download ${Math.round(p.loadMs / 1000)}s` : ""} · {p.phone}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="border-t px-5 py-2.5 text-xs text-muted-foreground">After two failed tries the app lets them send a normal photo, marked for you to check by eye.</p>
+    </details>
   );
 }
