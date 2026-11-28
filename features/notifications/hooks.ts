@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { listNotifications, markRead, markAllRead } from "./api";
@@ -56,7 +57,7 @@ export function useMarkAllRead(onSuccess?: () => void) {
       toast.success(res.data ? `${res.data.count} notification${res.data.count !== 1 ? "s" : ""} marked as read.` : "All marked as read.");
       onSuccess?.();
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to mark notifications."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to mark notifications.")),
   });
 }
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { errorText } from "@/lib/api/client";
+
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -115,7 +117,7 @@ export function useInviteHr(onSuccess?: () => void) {
       toast.success(`Invitation sent to ${v.email}`);
       onSuccess?.();
     },
-    onError: (err: Error) => toast.error(err.message || "Couldn't add them. Try again."),
+    onError: (err: Error) => toast.error(errorText(err, "Couldn't add them. Try again.")),
   });
 }
 
@@ -127,6 +129,6 @@ export function useRemoveUser() {
       qc.invalidateQueries({ queryKey: ["users", "list"] });
       toast.success("Removed.");
     },
-    onError: (err: Error) => toast.error(err.message || "Couldn't remove them."),
+    onError: (err: Error) => toast.error(errorText(err, "Couldn't remove them.")),
   });
 }

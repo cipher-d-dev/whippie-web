@@ -221,3 +221,18 @@ export async function apiUploadFile<T>(path: string, file: Blob): Promise<T> {
   if (res.status === 401 && (await silentRefresh())) res = await go();
   return handleResponse<T>(res);
 }
+
+/** The most useful thing to show for a failed request: the server's reason, plus the first field problem. */
+export function errorText(err: unknown, fallback = "Couldn't save. Try again."): string {
+  if (err instanceof ApiError) {
+    const first = err.errors?.[0];
+    if (first && !err.message.includes(first.message)) {
+      const field = first.field.replace(/^(body|query|params)\./, "").replace(/([A-Z])/g, " $1").toLowerCase();
+      return `${err.message === `HTTP ${err.status}` ? "" : `${err.message}: `}${field} – ${first.message}`;
+    }
+    if (err.status === 0 || /fetch|network/i.test(err.message)) return "Can't reach Whippie. It may be starting up; try again in a minute.";
+    return err.message || fallback;
+  }
+  if (err instanceof Error && /fetch|network|load failed/i.test(err.message)) return "Can't reach Whippie. It may be starting up; try again in a minute.";
+  return (err as Error)?.message || fallback;
+}

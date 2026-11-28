@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -38,7 +39,7 @@ export function useCreateRequirement(onSuccess?: () => void) {
       toast.success("Added to the checklist.");
       onSuccess?.();
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to create requirement."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to create requirement.")),
   });
 }
 
@@ -52,7 +53,7 @@ export function useUpdateRequirement() {
       qc.invalidateQueries({ queryKey: ["documents"] });
       toast.success("Checklist updated.");
     },
-    onError: (err: Error) => toast.error(err.message || "Couldn't update the checklist."),
+    onError: (err: Error) => toast.error(errorText(err, "Couldn't update the checklist.")),
   });
 }
 
@@ -64,7 +65,7 @@ export function useDeleteRequirement() {
       qc.invalidateQueries({ queryKey: documentKeys.requirements() });
       toast.success("Removed from the checklist.");
     },
-    onError: (err: Error) => toast.error(err.message || "Couldn't remove it."),
+    onError: (err: Error) => toast.error(errorText(err, "Couldn't remove it.")),
   });
 }
 
@@ -106,7 +107,7 @@ export function useCreateDocument(onSuccess?: () => void) {
       toast.success("Document record created.");
       onSuccess?.();
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to create document record."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to create document record.")),
   });
 }
 
@@ -120,7 +121,7 @@ export function useMarkPhysical(id: string, onSuccess?: () => void) {
       toast.success("Marked as physically received.");
       onSuccess?.();
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to update status."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to update status.")),
   });
 }
 
@@ -134,6 +135,6 @@ export function useReviewDocument(id: string, onSuccess?: () => void) {
       toast.success("Document reviewed.");
       onSuccess?.();
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to review document."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to review document.")),
   });
 }

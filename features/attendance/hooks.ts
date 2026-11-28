@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { listAttendance, getAttendanceRecord, correctAttendance } from "./api";
@@ -39,6 +40,6 @@ export function useCorrectAttendance(id: string, onSuccess?: () => void) {
       toast.success("Attendance record corrected.");
       onSuccess?.();
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to correct record."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to correct record.")),
   });
 }

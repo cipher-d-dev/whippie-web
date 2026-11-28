@@ -5,7 +5,7 @@ import { useState, useRef } from "react";
 import Link from "next/link";
 import { useReactToPrint } from "react-to-print";
 import { toast } from "sonner";
-import { useInterns, useIntern } from "@/features/interns/hooks";
+import { useInterns, useIntern, useUpdateIntern } from "@/features/interns/hooks";
 import {
   FileText,
   Printer,
@@ -422,15 +422,16 @@ function NYSCInternalPostingTemplate({
   // Dynamic pronouns
   const p = getPronouns(intern.gender);
 
+  // HR asked for a more formal font on the memo (was Comic Sans). Sizes and spacing unchanged.
   return (
-    <PhysicalLetterheadPage fontFamilyClass="font-comic">
+    <PhysicalLetterheadPage fontFamilyClass="font-letter">
       <div className="text-[16px] text-black leading-[1.85]">
         {/* Title — Left aligned, 24pt, bold, NO line underneath (matches original file) */}
         <h1 className="text-[24px] font-bold uppercase tracking-wider mb-8 text-left">
           INTERNAL MEMO
         </h1>
 
-        {/* Memo Meta Block — Left aligned, bold, Comic Sans 15pt */}
+        {/* Memo Meta Block — Left aligned, bold, 15pt */}
         <div className="space-y-2 mb-8 font-bold leading-relaxed text-[15px]">
           <p>TO: {departmentName}</p>
           <p>FROM: HEAD ADMIN/HRD</p>
@@ -757,11 +758,11 @@ export default function DocumentGenerationPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={handleDownloadPdf} disabled={!intern || isExportingPdf} variant="outline">
+          <Button onClick={handleDownloadPdf} disabled={!intern || !intern.gender || isExportingPdf} variant="outline">
             {isExportingPdf ? <Loader2 className="animate-spin" /> : <Download />}
             Download PDF
           </Button>
-          <Button onClick={() => handlePrint()} disabled={!intern}>
+          <Button onClick={() => handlePrint()} disabled={!intern || !intern.gender}>
             <Printer />
             Print on letterhead
           </Button>
@@ -809,6 +810,8 @@ export default function DocumentGenerationPage() {
               ))}
             </div>
           </fieldset>
+
+          {intern && !intern.gender && <GenderNeeded internId={intern._id} name={intern.firstName} />}
 
           <div className="grid gap-4 border-t pt-5 md:grid-cols-2 xl:grid-cols-4">
             <div className="space-y-1.5 md:col-span-1 xl:col-span-2">
@@ -908,6 +911,29 @@ export default function DocumentGenerationPage() {
           </p>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * The letters say "his/him" or "her" from the intern's gender. When it isn't on
+ * the record, ask once and save it, rather than guess (it used to default to "her").
+ */
+function GenderNeeded({ internId, name }: { internId: string; name: string }) {
+  const update = useUpdateIntern(internId);
+  return (
+    <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning-foreground">
+      <span>
+        <span className="font-medium">Is {name} male or female?</span> It isn&apos;t on their record, and the letter needs it for &ldquo;his&rdquo; or &ldquo;her&rdquo;.
+        It&apos;s saved to their record.
+      </span>
+      <span className="flex gap-2">
+        {(["MALE", "FEMALE"] as const).map((g) => (
+          <Button key={g} size="sm" variant="outline" disabled={update.isPending} onClick={() => update.mutate({ gender: g })} className="bg-card">
+            {g === "MALE" ? "Male" : "Female"}
+          </Button>
+        ))}
+      </span>
     </div>
   );
 }

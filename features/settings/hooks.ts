@@ -1,5 +1,7 @@
 "use client";
 
+import { errorText } from "@/lib/api/client";
+
 import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -49,7 +51,7 @@ export function useUpdateSettings() {
       qc.setQueryData(SETTINGS_KEY, settings);
       toast.success("Saved. The new wording shows everywhere straight away.");
     },
-    onError: (err: Error) => toast.error(err.message || "Couldn't save. Try again."),
+    onError: (err: Error) => toast.error(errorText(err, "Couldn't save. Try again.")),
   });
 }
 

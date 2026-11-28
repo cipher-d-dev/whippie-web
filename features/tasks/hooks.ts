@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { listTasks, getTask, createTask, updateTask } from "./api";
-import { ApiError, applyApiErrors } from "@/lib/api/client";
+import { ApiError, applyApiErrors, errorText } from "@/lib/api/client";
 import type { TaskStatus, CreateTaskInput, UpdateTaskInput } from "@/types";
 
 type SetError = (field: string, error: { type: string; message: string }) => void;
@@ -43,7 +43,7 @@ export function useCreateTask(onSuccess?: () => void, setError?: SetError) {
       if (err instanceof ApiError && setError) {
         applyApiErrors(err, setError);
       }
-      toast.error(err.message ?? "Failed to create task.");
+      toast.error(errorText(err, "Failed to create task."));
     },
   });
 }
@@ -62,7 +62,7 @@ export function useUpdateTask(id: string, onSuccess?: () => void, setError?: Set
       if (err instanceof ApiError && setError) {
         applyApiErrors(err, setError);
       }
-      toast.error(err.message ?? "Failed to update task.");
+      toast.error(errorText(err, "Failed to update task."));
     },
   });
 }
