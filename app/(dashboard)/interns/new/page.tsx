@@ -35,7 +35,7 @@ const schema = z.object({
   firstName:           z.string().min(1, "First name is required"),
   middleName:          z.string().optional(),
   lastName:            z.string().min(1, "Last name is required"),
-  gender:              z.enum(["MALE", "FEMALE"]).optional(),
+  gender:              z.enum(["MALE", "FEMALE"], { required_error: "Choose male or female (letters use it for his/her)" }),
   institution:         z.string().optional(),
   institutionLocation: z.string().optional(),
   course:              z.string().optional(),

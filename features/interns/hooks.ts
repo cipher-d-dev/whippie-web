@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { listInterns, getIntern, createIntern, updateIntern } from "./api";
-import { ApiError, applyApiErrors } from "@/lib/api/client";
+import { ApiError, applyApiErrors, errorText } from "@/lib/api/client";
 import type {
   InternsListParams,
   CreateInternInput,
@@ -52,7 +52,7 @@ export function useCreateIntern(onSuccess?: () => void, setError?: SetError) {
       if (err instanceof ApiError && setError) {
         applyApiErrors(err, setError);
       }
-      toast.error(err.message ?? "Failed to create intern.");
+      toast.error(errorText(err, "Failed to create intern."));
     },
   });
 }
@@ -73,7 +73,7 @@ export function useUpdateIntern(id: string, onSuccess?: () => void, setError?: S
       if (err instanceof ApiError && setError) {
         applyApiErrors(err, setError);
       }
-      toast.error(err.message ?? "Failed to update intern.");
+      toast.error(errorText(err, "Failed to update intern."));
     },
   });
 }

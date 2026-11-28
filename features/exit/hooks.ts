@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getExitChecklist, completeInternship } from "./api";
@@ -26,6 +27,6 @@ export function useCompleteInternship(internId: string, onSuccess?: () => void) 
       toast.success(res.message ?? "Internship completed.");
       onSuccess?.();
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to complete internship."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to complete internship.")),
   });
 }

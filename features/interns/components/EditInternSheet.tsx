@@ -37,7 +37,7 @@ const schema = z.object({
   firstName:           z.string().optional(),
   middleName:          z.string().optional(),
   lastName:            z.string().optional(),
-  gender:              z.enum(["MALE", "FEMALE"]).optional(),
+  gender:              z.enum(["MALE", "FEMALE"], { required_error: "Choose male or female (letters use it for his/her)" }),
   phone:               z.string().optional(),
   address:             z.string().optional(),
   institution:         z.string().optional(),

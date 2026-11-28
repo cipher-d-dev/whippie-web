@@ -7,7 +7,7 @@ import {
   updateDepartment,
   deleteDepartment,
 } from "./api";
-import { ApiError, applyApiErrors } from "@/lib/api/client";
+import { ApiError, applyApiErrors, errorText } from "@/lib/api/client";
 import type { CreateDepartmentInput, UpdateDepartmentInput } from "@/types";
 
 type SetError = (field: string, error: { type: string; message: string }) => void;
@@ -46,7 +46,7 @@ export function useCreateDepartment(onSuccess?: () => void, setError?: SetError)
       if (err instanceof ApiError && setError) {
         applyApiErrors(err, setError);
       }
-      toast.error(err.message ?? "Failed to create department.");
+      toast.error(errorText(err, "Failed to create department."));
     },
   });
 }
@@ -65,7 +65,7 @@ export function useUpdateDepartment(id: string, onSuccess?: () => void, setError
       if (err instanceof ApiError && setError) {
         applyApiErrors(err, setError);
       }
-      toast.error(err.message ?? "Failed to update department.");
+      toast.error(errorText(err, "Failed to update department."));
     },
   });
 }
@@ -80,7 +80,7 @@ export function useDeleteDepartment(onSuccess?: () => void) {
       onSuccess?.();
     },
     onError: (err: Error) => {
-      toast.error(err.message ?? "Failed to delete department.");
+      toast.error(errorText(err, "Failed to delete department."));
     },
   });
 }

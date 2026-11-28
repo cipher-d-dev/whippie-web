@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { listEvaluations, getEvaluation, createEvaluation, updateEvaluation, submitEvaluation } from "./api";
-import { ApiError, applyApiErrors } from "@/lib/api/client";
+import { ApiError, applyApiErrors, errorText } from "@/lib/api/client";
 import type { EvaluationStatus, EvaluationScores } from "@/types";
 
 type SetError = (field: string, error: { type: string; message: string }) => void;
@@ -33,7 +33,7 @@ export function useCreateEvaluation(onSuccess?: (id: string) => void, setError?:
       if (err instanceof ApiError && setError) {
         applyApiErrors(err, setError);
       }
-      toast.error(err.message ?? "Failed to create evaluation.");
+      toast.error(errorText(err, "Failed to create evaluation."));
     },
   });
 }
@@ -51,7 +51,7 @@ export function useUpdateEvaluation(id: string, onSuccess?: () => void, setError
       if (err instanceof ApiError && setError) {
         applyApiErrors(err, setError);
       }
-      toast.error(err.message ?? "Failed to update evaluation.");
+      toast.error(errorText(err, "Failed to update evaluation."));
     },
   });
 }
@@ -66,6 +66,6 @@ export function useSubmitEvaluation(id: string, onSuccess?: () => void) {
       toast.success("Evaluation submitted.");
       onSuccess?.();
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to submit evaluation."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to submit evaluation.")),
   });
 }

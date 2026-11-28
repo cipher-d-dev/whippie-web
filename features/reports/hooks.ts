@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { listReports, getReport, reviewReport } from "./api";
@@ -27,6 +28,6 @@ export function useReviewReport(id: string, onSuccess?: () => void) {
       toast.success("Report reviewed.");
       onSuccess?.();
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to review report."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to review report.")),
   });
 }

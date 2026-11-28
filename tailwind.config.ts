@@ -80,6 +80,9 @@ const config: Config = {
         mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
         // Used by the official letter templates (documents/generate). Do not change.
         comic: ["'Comic Sans MS'", "'Comic Neue'", "cursive", "sans-serif"],
+        // Formal letters (the internal memo). Tinos has the same letter widths as
+        // Times New Roman, so the calibrated layout prints the same either way.
+        letter: ["'Times New Roman'", "var(--font-tinos)", "Times", "serif"],
       },
     },
   },

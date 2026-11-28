@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getTaskSubmissions, reviewSubmission } from "./api";
@@ -27,6 +28,6 @@ export function useReviewSubmission(submissionId: string, taskId: string, onSucc
       toast.success("Submission reviewed.");
       onSuccess?.();
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to review submission."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to review submission.")),
   });
 }

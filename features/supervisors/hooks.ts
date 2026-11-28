@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -67,7 +68,7 @@ export function useCreateSupervisor(onSuccess?: () => void) {
       toast.success("Supervisor created.");
       onSuccess?.();
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to create supervisor."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to create supervisor.")),
   });
 }
 
@@ -81,7 +82,7 @@ export function useUpdateSupervisor(id: string, onSuccess?: () => void) {
       toast.success("Supervisor updated.");
       onSuccess?.();
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to update supervisor."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to update supervisor.")),
   });
 }
 
@@ -94,7 +95,7 @@ export function useAssignSupervisor(internId: string) {
       qc.invalidateQueries({ queryKey: supervisorKeys.all() });
       toast.success("Supervisor assigned.");
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to assign supervisor."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to assign supervisor.")),
   });
 }
 
@@ -107,7 +108,7 @@ export function useRemoveSupervisor(internId: string) {
       qc.invalidateQueries({ queryKey: supervisorKeys.all() });
       toast.success("Supervisor removed.");
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to remove supervisor."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to remove supervisor.")),
   });
 }
 
@@ -119,7 +120,7 @@ export function useAssignDepartment(internId: string) {
       qc.invalidateQueries({ queryKey: internKeys.detail(internId) });
       toast.success("Department assigned.");
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to assign department."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to assign department.")),
   });
 }
 
@@ -131,6 +132,6 @@ export function useRemoveDepartment(internId: string) {
       qc.invalidateQueries({ queryKey: internKeys.detail(internId) });
       toast.success("Department removed.");
     },
-    onError: (err: Error) => toast.error(err.message ?? "Failed to remove department."),
+    onError: (err: Error) => toast.error(errorText(err, "Failed to remove department.")),
   });
 }

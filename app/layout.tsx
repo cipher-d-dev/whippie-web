@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Tinos } from "next/font/google";
 
 import { Providers } from "@/components/shared/Providers";
 
@@ -8,6 +8,15 @@ import "./globals.css";
 const geist = Geist({
   subsets: ["latin"],
   variable: "--font-geist",
+  display: "swap",
+});
+
+// Times New Roman stand-in for letters on devices that don't have it.
+const tinos = Tinos({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-tinos",
   display: "swap",
 });
 
@@ -37,7 +46,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
-      <body className={`${geist.variable} ${geistMono.variable} font-sans`}>
+      <body className={`${geist.variable} ${geistMono.variable} ${tinos.variable} font-sans`}>
         <Providers>{children}</Providers>
       </body>
     </html>
