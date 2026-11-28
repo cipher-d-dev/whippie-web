@@ -10,7 +10,23 @@ export interface FacePhotoRow {
   submittedAt: string;
   reviewedAt: string | null;
   rejectionReason: string | null;
+  /** LIVE camera check, or a normal PHOTO when the live check didn't work on their phone */
+  capture?: "LIVE" | "PHOTO";
+  /** Blink/real-face checks didn't pass, or it's a normal photo: check it's them by eye */
+  needsVisualCheck?: boolean;
 }
+
+export interface CaptureProblem {
+  at: string;
+  intern: { _id: string; firstName: string; lastName: string } | null;
+  context: "ENROL" | "CHECK_IN";
+  outcome: "FAILED" | "FALLBACK";
+  step: string;
+  reason: string | null;
+  loadMs: number | null;
+  phone: string;
+}
+export const listCaptureProblems = () => apiGet<ApiResponse<{ problems: CaptureProblem[] }>>("/api/v1/face/diagnostics");
 
 export interface InternFace {
   status: FaceStatus;

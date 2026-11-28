@@ -63,6 +63,7 @@ export const FLAG_REASON_TEXT: Record<string, string> = {
   OUTSIDE_GEOFENCE: "outside the office zone",
   FACE_MISMATCH: "face didn't match their photo",
   LIVENESS_FAILED: "selfie didn't pass the live-person check",
+  FACE_NOT_CHECKED: "phone couldn't compare the face: check the selfie by eye",
   NO_SELFIE: "no selfie taken",
   SHARED_DEVICE: "same phone as another intern's check-in today",
 };
