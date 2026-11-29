@@ -13,10 +13,11 @@ import {
   Minus,
   Pencil,
   X,
+  GraduationCap,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth/context";
 import { EditInternSheet } from "@/features/interns/components/EditInternSheet";
-import { useIntern } from "@/features/interns/hooks";
+import { useIntern, useInternHistory } from "@/features/interns/hooks";
 import {
   useAssignDepartment,
   useRemoveDepartment,
@@ -216,6 +217,9 @@ export default function InternDetailPage({ params }: { params: Promise<{ id: str
         </div>
         <div className="flex flex-wrap gap-2">
           {isHR && intern.user && <MessageButton internId={intern._id} />}
+          {isHR && intern.status !== "COMPLETED" && (
+            <Button variant="outline" asChild><Link href={`/exit/${intern._id}`}><GraduationCap /> Complete internship</Link></Button>
+          )}
           {isHR && <Button variant="outline" onClick={() => setEditSheetOpen(true)}><Pencil /> Edit</Button>}
           <Button variant="outline" asChild><Link href="/documents/generate">Generate letter</Link></Button>
           <Button asChild><Link href="/tasks/new">Assign task</Link></Button>
@@ -371,8 +375,22 @@ export default function InternDetailPage({ params }: { params: Promise<{ id: str
                 {intern.callUpNumber && <Detail k="Call-up number" v={<span className="font-mono">{intern.callUpNumber}</span>} />}
                 <Detail k="Gender" v={intern.gender ? intern.gender.charAt(0) + intern.gender.slice(1).toLowerCase() : undefined} />
                 <Detail k="Address" v={intern.address} />
+                {isHR && <Detail k="Date of birth" v={intern.dateOfBirth ? new Date(intern.dateOfBirth).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : undefined} />}
+                {isHR && <Detail k="State of origin" v={intern.stateOfOrigin} />}
+                <Detail k="Preferred station" v={intern.preferredStation} />
+                {isHR && <Detail k="Next of kin" v={intern.nextOfKin?.name ? <>{intern.nextOfKin.name}<span className="block font-normal text-muted-foreground">{[intern.nextOfKin.relationship, intern.nextOfKin.phone].filter(Boolean).join(" · ")}</span></> : undefined} />}
               </dl>
+              {isHR && (
+                <p className="border-t py-3 text-[12px] text-muted-foreground">
+                  {intern.onboarding?.status === "SUBMITTED" ? <>Their latest details are waiting for you under <Link href="/verification?tab=forms" className="text-primary hover:underline">Verification → Onboarding forms</Link>.</>
+                    : intern.onboarding?.status === "CHANGES_REQUESTED" ? <>You asked them to change something: &ldquo;{intern.onboarding.note}&rdquo;</>
+                    : intern.onboarding?.status === "APPROVED" ? <>Filled in by them, checked by HR {intern.onboarding.reviewedAt ? new Date(intern.onboarding.reviewedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : ""}. Date of birth, state of origin, address and next of kin are only shown to HR.</>
+                    : <>Date of birth, state of origin, address and next of kin are only shown to HR.</>}
+                </p>
+              )}
             </Section>
+
+            {isHR && <ChangeHistory internId={intern._id} />}
 
             {isHR && intern.status !== "COMPLETED" && (
               <Section title="Ready to complete?" bodyClassName="space-y-2.5 p-5">
@@ -549,5 +567,40 @@ export default function InternDetailPage({ params }: { params: Promise<{ id: str
 
       <EditInternSheet intern={intern} open={editSheetOpen} onOpenChange={setEditSheetOpen} />
     </div>
+  );
+}
+
+const FIELD_NAMES: Record<string, string> = {
+  firstName: "first name", middleName: "middle name", lastName: "last name", gender: "sex", dateOfBirth: "date of birth",
+  stateOfOrigin: "state of origin", phone: "phone", address: "address", internshipType: "type", institution: "institution",
+  institutionLocation: "institution location", course: "course", level: "level", stateCode: "state code",
+  callUpNumber: "call-up number", startDate: "start date", endDate: "end date", preferredStation: "preferred station",
+  nextOfKin: "next of kin", status: "status", receivesAllowance: "allowance",
+};
+
+/** Who changed which details, and when (HR only). */
+function ChangeHistory({ internId }: { internId: string }) {
+  const [open, setOpen] = useState(false);
+  const { data, isLoading } = useInternHistory(internId, open);
+  return (
+    <Section title="Change history" bodyClassName="p-0">
+      {!open ? (
+        <button type="button" onClick={() => setOpen(true)} className="w-full px-5 py-3 text-left text-[13px] font-medium text-primary hover:bg-muted/40">Show who changed their details</button>
+      ) : isLoading ? (
+        <p className="px-5 py-3 text-[13px] text-muted-foreground">Loading…</p>
+      ) : !data?.length ? (
+        <p className="px-5 py-3 text-[13px] text-muted-foreground">No changes recorded yet.</p>
+      ) : (
+        <ul className="max-h-72 divide-y overflow-y-auto">
+          {data.map((h, i) => (
+            <li key={i} className="px-5 py-2.5 text-[13px]">
+              <span className="font-medium">{h.by}</span>
+              <span className="text-muted-foreground"> ({h.role === "INTERN" ? "intern" : h.role === "HR" ? "HR" : h.role.toLowerCase()}) · {new Date(h.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+              <span className="block text-secondary-foreground">Changed {h.fields.map((f) => FIELD_NAMES[f] ?? f).join(", ")}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
   );
 }

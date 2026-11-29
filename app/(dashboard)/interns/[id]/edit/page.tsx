@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 // ─── Schema ───────────────────────────────────────────────────────────────────
 
@@ -43,6 +43,13 @@ const schema = z.object({
   level:               z.string().optional(),
   stateCode:           z.string().optional(),
   callUpNumber:        z.string().optional(),
+  // From the intern's onboarding form (HR can correct them)
+  dateOfBirth:         z.string().optional(),
+  stateOfOrigin:       z.string().optional(),
+  preferredStation:    z.string().optional(),
+  kinName:             z.string().optional(),
+  kinRelationship:     z.string().optional(),
+  kinPhone:            z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -110,6 +117,12 @@ export default function EditInternPage({
       level:               intern.level ?? "",
       stateCode:           intern.stateCode ?? "",
       callUpNumber:        intern.callUpNumber ?? "",
+      dateOfBirth:         intern.dateOfBirth?.slice(0, 10) ?? "",
+      stateOfOrigin:       intern.stateOfOrigin ?? "",
+      preferredStation:    intern.preferredStation ?? "",
+      kinName:             intern.nextOfKin?.name ?? "",
+      kinRelationship:     intern.nextOfKin?.relationship ?? "",
+      kinPhone:            intern.nextOfKin?.phone ?? "",
     });
   }, [intern, reset]);
 
@@ -117,12 +130,15 @@ export default function EditInternPage({
     router.push(`/interns/${id}`), setError as (field: string, error: { type: string; message: string }) => void
   );
 
-  const onSubmit = (values: FormValues) => {
+  const onSubmit = ({ kinName, kinRelationship, kinPhone, ...values }: FormValues) => {
     // Only send fields that have a value
     const cleaned = Object.fromEntries(
       Object.entries(values).filter(([, v]) => v !== "" && v !== undefined)
-    ) as FormValues;
-    mutation.mutate(cleaned);
+    ) as Record<string, unknown>;
+    if (kinName || kinRelationship || kinPhone) {
+      cleaned.nextOfKin = Object.fromEntries(Object.entries({ name: kinName, relationship: kinRelationship, phone: kinPhone }).filter(([, v]) => v));
+    }
+    mutation.mutate(cleaned as never);
   };
 
   if (isLoading) {
@@ -255,6 +271,29 @@ export default function EditInternPage({
                   {...register("address")}
                 />
               </Field>
+              <Field label="Date of birth">
+                <Input type="date" {...register("dateOfBirth")} />
+              </Field>
+              <Field label="State of origin">
+                <Input placeholder="e.g. Ogun" {...register("stateOfOrigin")} />
+              </Field>
+              <Field label="Preferred station">
+                <Input placeholder="e.g. AIT" {...register("preferredStation")} />
+              </Field>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Next of kin</CardTitle>
+            <CardDescription>Only HR sees this.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field label="Name"><Input {...register("kinName")} /></Field>
+              <Field label="Relationship"><Input placeholder="e.g. Mother" {...register("kinRelationship")} /></Field>
+              <Field label="Phone"><Input type="tel" {...register("kinPhone")} /></Field>
             </div>
           </CardContent>
         </Card>

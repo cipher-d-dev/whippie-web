@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { listInterns, getIntern, createIntern, updateIntern } from "./api";
+import { listInterns, getIntern, createIntern, updateIntern, reviewOnboarding, getInternHistory } from "./api";
 import { ApiError, applyApiErrors, errorText } from "@/lib/api/client";
 import type {
   InternsListParams,
@@ -75,5 +75,33 @@ export function useUpdateIntern(id: string, onSuccess?: () => void, setError?: S
       }
       toast.error(errorText(err, "Failed to update intern."));
     },
+  });
+}
+
+export function useOnboardingQueue() {
+  return useQuery({
+    queryKey: [...internKeys.all(), "onboarding-queue"],
+    queryFn: () => listInterns({ onboarding: "SUBMITTED", limit: 200 }),
+    refetchInterval: 60_000,
+  });
+}
+
+export function useReviewOnboarding() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: string } & ({ action: "APPROVE" } | { action: "REQUEST_CHANGES"; note: string })) => reviewOnboarding(id, body),
+    onSuccess: (_, v) => {
+      qc.invalidateQueries({ queryKey: internKeys.all() });
+      toast.success(v.action === "APPROVE" ? "Approved. They've been told." : "Sent back with your note.");
+    },
+    onError: (err: Error) => toast.error(errorText(err, "Couldn't save the review.")),
+  });
+}
+
+export function useInternHistory(id: string, enabled = true) {
+  return useQuery({
+    queryKey: [...internKeys.detail(id), "history"],
+    queryFn: async () => (await getInternHistory(id)).data?.history ?? [],
+    enabled: Boolean(id) && enabled,
   });
 }
