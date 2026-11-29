@@ -24,6 +24,7 @@ export async function listInterns(
   if (params.department)     qs.set("department",     params.department);
   if (params.supervisor)     qs.set("supervisor",     params.supervisor);
   if (params.allowance)      qs.set("allowance",      params.allowance);
+  if (params.onboarding)     qs.set("onboarding",     params.onboarding);
 
   const query = qs.toString() ? `?${qs.toString()}` : "";
   return apiGet<ApiPaginatedResponse<InternObject>>(`${BASE}${query}`);
@@ -52,4 +53,13 @@ export async function updateIntern(
   input: UpdateInternInput
 ): Promise<ApiResponse<{ intern: InternObject }>> {
   return apiPatch<ApiResponse<{ intern: InternObject }>>(`${BASE}/${id}`, input);
+}
+
+export function reviewOnboarding(id: string, body: { action: "APPROVE" } | { action: "REQUEST_CHANGES"; note: string }) {
+  return apiPost<ApiResponse<{ intern: InternObject }>>(`${BASE}/${id}/onboarding/review`, body);
+}
+
+export interface HistoryEntry { at: string; by: string; role: string; fields: string[] }
+export function getInternHistory(id: string) {
+  return apiGet<ApiResponse<{ history: HistoryEntry[] }>>(`${BASE}/${id}/history`);
 }

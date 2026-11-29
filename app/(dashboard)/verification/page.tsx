@@ -1,6 +1,8 @@
 "use client";
 
 import { FacePhotoQueue } from "@/features/face/FacePhotoQueue";
+import { OnboardingQueue } from "@/features/interns/components/OnboardingQueue";
+import { useOnboardingQueue } from "@/features/interns/hooks";
 import { useFacePhotos } from "@/features/face/hooks";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -153,11 +155,12 @@ export default function VerificationQueuePage() {
   const { data: unlinkedData } = useUnlinkedInternUsers();
   const approve = useApproveUser();
 
-  const [tab, setTab] = useState<"pending" | "onboarding" | "face">("pending");
+  const [tab, setTab] = useState<"pending" | "forms" | "onboarding" | "face">("pending");
   const { data: facePending } = useFacePhotos("PENDING");
+  const { data: forms } = useOnboardingQueue();
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("tab");
-    if (t === "face" || t === "onboarding") setTab(t);
+    if (t === "face" || t === "onboarding" || t === "forms") setTab(t);
   }, []);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<PendingUser | null>(null);
@@ -194,7 +197,7 @@ export default function VerificationQueuePage() {
         description="New sign-ups who have confirmed their email. Check the name and email match someone you expect, then approve."
         actions={
           <div role="tablist" aria-label="Accounts" className="flex rounded-lg bg-muted p-1 text-[13px] font-medium">
-            {([["pending", `Pending · ${total}`], ["onboarding", `Approved, not set up · ${unlinked.length}`], ["face", `Face photos · ${facePending?.length ?? 0}`]] as const).map(([k, label]) => (
+            {([["pending", `Accounts · ${total}`], ["forms", `Onboarding forms · ${forms?.total ?? 0}`], ["onboarding", `No form yet · ${unlinked.length}`], ["face", `Face photos · ${facePending?.length ?? 0}`]] as const).map(([k, label]) => (
               <button
                 key={k}
                 role="tab"
@@ -213,7 +216,7 @@ export default function VerificationQueuePage() {
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-success/30 bg-success-soft px-4 py-3">
           <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />
           <div className="min-w-0 flex-1 text-sm text-success-foreground">
-            <span className="font-medium">{recentlyApproved.name} approved.</span> Welcome email sent. Create their intern record to get them started.
+            <span className="font-medium">{recentlyApproved.name} approved.</span> Welcome email sent. They&apos;ll fill in their own details when they open the app, and you&apos;ll check them under Onboarding forms. You can also add the record yourself.
           </div>
           <Button size="sm" asChild>
             <Link href={`/interns/new?userId=${recentlyApproved.userId}`}><UserPlus /> Add intern record</Link>
@@ -224,7 +227,9 @@ export default function VerificationQueuePage() {
         </div>
       )}
 
-      {tab === "face" ? (
+      {tab === "forms" ? (
+        <div className="space-y-4"><OnboardingQueue /></div>
+      ) : tab === "face" ? (
         <div className="space-y-4"><FacePhotoQueue /></div>
       ) : tab === "pending" ? (
         isLoading ? (
@@ -281,10 +286,12 @@ export default function VerificationQueuePage() {
         )
       ) : unlinked.length === 0 ? (
         <div className="rounded-xl border border-dashed py-16 text-center">
-          <p className="text-sm font-medium">Everyone approved has an intern record</p>
-          <p className="mt-1 text-xs text-muted-foreground">Approved accounts without a record show up here.</p>
+          <p className="text-sm font-medium">Everyone approved has filled in their form</p>
+          <p className="mt-1 text-xs text-muted-foreground">Approved accounts that haven&apos;t sent their onboarding form yet show up here.</p>
         </div>
       ) : (
+        <>
+        <p className="text-sm text-muted-foreground">They&apos;ll be asked for their details the next time they open the app. You can also add a record for them yourself.</p>
         <ul className="overflow-hidden rounded-xl border">
           {unlinked.map((u, i) => (
             <li key={u._id} className={cn("flex flex-wrap items-center gap-3 px-5 py-3.5", i > 0 && "border-t")}>
@@ -294,11 +301,12 @@ export default function VerificationQueuePage() {
                 <span className="block truncate text-xs text-muted-foreground">{u.email} · approved {fmtDate(u.updatedAt)}</span>
               </span>
               <Button size="sm" asChild>
-                <Link href={`/interns/new?userId=${u._id}`}><UserPlus /> Create intern record</Link>
+                <Link href={`/interns/new?userId=${u._id}`}><UserPlus /> Add record myself</Link>
               </Button>
             </li>
           ))}
         </ul>
+        </>
       )}
 
       <RejectDialog

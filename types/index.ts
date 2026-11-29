@@ -51,6 +51,18 @@ export interface InternObject {
   user?: { _id: string; email?: string; role?: string; status?: string } | string | null;
   completedAt?: string;
   completionNote?: string;
+  /** From the intern's own onboarding form. HR only: not sent to supervisors. */
+  dateOfBirth?: string;
+  stateOfOrigin?: string;
+  nextOfKin?: { name?: string; relationship?: string; phone?: string };
+  preferredStation?: string;
+  onboarding?: {
+    status: "SUBMITTED" | "CHANGES_REQUESTED" | "APPROVED";
+    submittedAt?: string;
+    reviewedAt?: string;
+    note?: string;
+    approvedAt?: string;
+  };
   createdAt: string;
   updatedAt: string;
 }
@@ -108,6 +120,7 @@ export interface InternsListParams {
   department?: string;
   supervisor?: string;
   allowance?: "yes" | "no";
+  onboarding?: "SUBMITTED" | "CHANGES_REQUESTED" | "APPROVED";
 }
 
 // ─── Notifications ────────────────────────────────────────────────────────────
