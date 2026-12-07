@@ -75,10 +75,12 @@ export function OnboardingQueue() {
               ["Dates", `${d(i.startDate)} – ${d(i.endDate)}`],
               ["Preferred station", i.preferredStation ?? "—"],
             ]],
-            ["Next of kin", [
-              ["Name", kin?.name ?? "—"],
-              ["Relationship", kin?.relationship ?? "—"],
-              ["Phone", kin?.phone ?? "—"],
+            ["Next of kin & guarantor", [
+              ["Next of kin", kin?.name ? `${kin.name} (${kin.relationship ?? "?"})` : "—"],
+              ["Their phone", kin?.phone ?? "—"],
+              ["Guarantor", i.guarantor?.name ?? "Not given"],
+              ["Guarantor NIN", i.guarantor?.nin ?? "—"],
+              ["Guarantor phone", i.guarantor?.phone ?? "—"],
             ]],
           ];
           return (

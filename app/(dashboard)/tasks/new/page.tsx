@@ -124,7 +124,7 @@ export default function NewTaskPage() {
                   <SelectContent>
                     {interns.length === 0 && (
                       <SelectItem value="" disabled>
-                        {isHR ? "No active interns" : "No interns assigned to you"}
+                        {isHR ? "No active interns" : "No interns in your department(s) yet"}
                       </SelectItem>
                     )}
                     {interns.map((i) => (

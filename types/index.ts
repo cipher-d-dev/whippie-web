@@ -55,6 +55,7 @@ export interface InternObject {
   dateOfBirth?: string;
   stateOfOrigin?: string;
   nextOfKin?: { name?: string; relationship?: string; phone?: string };
+  guarantor?: { name?: string; phone?: string; nin?: string; address?: string };
   preferredStation?: string;
   onboarding?: {
     status: "SUBMITTED" | "CHANGES_REQUESTED" | "APPROVED";

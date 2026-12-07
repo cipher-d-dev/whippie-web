@@ -50,6 +50,10 @@ const schema = z.object({
   kinName:             z.string().optional(),
   kinRelationship:     z.string().optional(),
   kinPhone:            z.string().optional(),
+  gName:               z.string().optional(),
+  gPhone:              z.string().optional(),
+  gNin:                z.string().regex(/^(\d{11})?$/, "A NIN is 11 digits").optional(),
+  gAddress:            z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -123,6 +127,10 @@ export default function EditInternPage({
       kinName:             intern.nextOfKin?.name ?? "",
       kinRelationship:     intern.nextOfKin?.relationship ?? "",
       kinPhone:            intern.nextOfKin?.phone ?? "",
+      gName:               intern.guarantor?.name ?? "",
+      gPhone:              intern.guarantor?.phone ?? "",
+      gNin:                intern.guarantor?.nin ?? "",
+      gAddress:            intern.guarantor?.address ?? "",
     });
   }, [intern, reset]);
 
@@ -130,13 +138,16 @@ export default function EditInternPage({
     router.push(`/interns/${id}`), setError as (field: string, error: { type: string; message: string }) => void
   );
 
-  const onSubmit = ({ kinName, kinRelationship, kinPhone, ...values }: FormValues) => {
+  const onSubmit = ({ kinName, kinRelationship, kinPhone, gName, gPhone, gNin, gAddress, ...values }: FormValues) => {
     // Only send fields that have a value
     const cleaned = Object.fromEntries(
       Object.entries(values).filter(([, v]) => v !== "" && v !== undefined)
     ) as Record<string, unknown>;
     if (kinName || kinRelationship || kinPhone) {
       cleaned.nextOfKin = Object.fromEntries(Object.entries({ name: kinName, relationship: kinRelationship, phone: kinPhone }).filter(([, v]) => v));
+    }
+    if (gName || gPhone || gNin || gAddress) {
+      cleaned.guarantor = Object.fromEntries(Object.entries({ name: gName, phone: gPhone, nin: gNin, address: gAddress }).filter(([, v]) => v));
     }
     mutation.mutate(cleaned as never);
   };
@@ -294,6 +305,21 @@ export default function EditInternPage({
               <Field label="Name"><Input {...register("kinName")} /></Field>
               <Field label="Relationship"><Input placeholder="e.g. Mother" {...register("kinRelationship")} /></Field>
               <Field label="Phone"><Input type="tel" {...register("kinPhone")} /></Field>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Guarantor</CardTitle>
+            <CardDescription>Only HR sees this.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Name"><Input {...register("gName")} /></Field>
+              <Field label="Phone"><Input type="tel" {...register("gPhone")} /></Field>
+              <Field label="NIN" error={errors.gNin?.message}><Input inputMode="numeric" maxLength={11} placeholder="11 digits" {...register("gNin")} /></Field>
+              <Field label="Address"><Input {...register("gAddress")} /></Field>
             </div>
           </CardContent>
         </Card>
