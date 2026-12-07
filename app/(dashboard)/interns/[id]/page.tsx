@@ -378,14 +378,15 @@ export default function InternDetailPage({ params }: { params: Promise<{ id: str
                 {isHR && <Detail k="Date of birth" v={intern.dateOfBirth ? new Date(intern.dateOfBirth).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : undefined} />}
                 {isHR && <Detail k="State of origin" v={intern.stateOfOrigin} />}
                 <Detail k="Preferred station" v={intern.preferredStation} />
+                {isHR && <Detail k="Guarantor" v={intern.guarantor?.name ? <>{intern.guarantor.name}<span className="block font-normal text-muted-foreground">{[intern.guarantor.nin && `NIN ${intern.guarantor.nin}`, intern.guarantor.phone, intern.guarantor.address].filter(Boolean).join(" · ")}</span></> : undefined} />}
                 {isHR && <Detail k="Next of kin" v={intern.nextOfKin?.name ? <>{intern.nextOfKin.name}<span className="block font-normal text-muted-foreground">{[intern.nextOfKin.relationship, intern.nextOfKin.phone].filter(Boolean).join(" · ")}</span></> : undefined} />}
               </dl>
               {isHR && (
                 <p className="border-t py-3 text-[12px] text-muted-foreground">
                   {intern.onboarding?.status === "SUBMITTED" ? <>Their latest details are waiting for you under <Link href="/verification?tab=forms" className="text-primary hover:underline">Verification → Onboarding forms</Link>.</>
                     : intern.onboarding?.status === "CHANGES_REQUESTED" ? <>You asked them to change something: &ldquo;{intern.onboarding.note}&rdquo;</>
-                    : intern.onboarding?.status === "APPROVED" ? <>Filled in by them, checked by HR {intern.onboarding.reviewedAt ? new Date(intern.onboarding.reviewedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : ""}. Date of birth, state of origin, address and next of kin are only shown to HR.</>
-                    : <>Date of birth, state of origin, address and next of kin are only shown to HR.</>}
+                    : intern.onboarding?.status === "APPROVED" ? <>Filled in by them, checked by HR {intern.onboarding.reviewedAt ? new Date(intern.onboarding.reviewedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : ""}. Date of birth, state of origin, address, next of kin and guarantor are only shown to HR.</>
+                    : <>Date of birth, state of origin, address, next of kin and guarantor are only shown to HR.</>}
                 </p>
               )}
             </Section>
