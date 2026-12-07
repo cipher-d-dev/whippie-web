@@ -60,14 +60,15 @@ export default function StipendsPage() {
     suggested: rows.reduce((s, r) => s + r.suggestedAmount, 0),
     pay: rows.reduce((s, r) => s + payOf(r), 0),
     flagged: rows.reduce((s, r) => s + r.flaggedDays, 0),
+    missed: rows.reduce((s, r) => s + (r.unexplainedDays ?? 0), 0),
   }), [rows, overrides]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const exportCsv = () => {
-    const head = ["Name", "Type", "Department", "Supervisor", "On programme from", "To", "Days worked", "Days expected", "Flagged days (not counted)", "Late days (counted)", "Full stipend", "Suggested", "To pay"];
+    const head = ["Name", "Type", "Department", "Supervisor", "On programme from", "To", "Days worked", "Days expected", "Flagged days (not counted)", "Late days (counted)", "Approved time off (not counted)", "Absent without approval", "Recommended cut", "Full stipend", "Suggested", "To pay"];
     const esc = (v: string | number | null) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const lines = rows.map((r) =>
       [`${r.firstName} ${r.lastName}`, typeLabel(r.internshipType), r.department, r.supervisor, r.activeFrom, r.activeTo,
-        r.daysWorked, r.expectedDays, r.flaggedDays, r.lateDays ?? 0, r.fullAmount, r.suggestedAmount, payOf(r)].map(esc).join(","));
+        r.daysWorked, r.expectedDays, r.flaggedDays, r.lateDays ?? 0, r.timeOffDays ?? 0, r.unexplainedDays ?? 0, r.recommendedCut ?? 0, r.fullAmount, r.suggestedAmount, payOf(r)].map(esc).join(","));
     const csv = [head.map(esc).join(","), ...lines].join("\r\n");
     const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: `stipends-${period.from}-to-${period.to}.csv` });
@@ -142,6 +143,16 @@ export default function StipendsPage() {
         </p>
       )}
 
+      {totals.missed > 0 && (
+        <p className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-[13px] text-danger-foreground">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            {totals.missed} day{totals.missed === 1 ? " was" : "s were"} missed without approved time off. They&apos;re already left out of the suggested amounts;
+            a cut is recommended. Send queries from <Link href="/time-off?tab=absences" className="font-medium underline">Time off → Absences</Link>.
+          </span>
+        </p>
+      )}
+
       <Section bodyClassName="p-0">
         {isLoading ? (
           <div className="space-y-2 p-5">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
@@ -154,7 +165,7 @@ export default function StipendsPage() {
           <p className="p-10 text-center text-sm text-muted-foreground">Nobody was on the programme in this period.</p>
         ) : (
           <div className="relative overflow-x-auto">
-            <table className="w-full min-w-[880px] text-sm">
+            <table className="w-full min-w-[1040px] text-sm">
               <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">Name</th>
@@ -162,6 +173,8 @@ export default function StipendsPage() {
                   <th className="px-4 py-2.5 text-right font-medium">Days worked</th>
                   <th className="px-4 py-2.5 text-right font-medium">Flagged</th>
                   <th className="px-4 py-2.5 text-right font-medium">Late</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Time off</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Absent</th>
                   <th className="px-4 py-2.5 text-right font-medium">Suggested</th>
                   <th className="px-4 py-2.5 text-right font-medium">To pay (₦)</th>
                 </tr>
@@ -186,6 +199,15 @@ export default function StipendsPage() {
                       </td>
                       <td className="px-4 py-3 text-right font-mono tabular text-muted-foreground">{r.flaggedDays || "—"}</td>
                       <td className="px-4 py-3 text-right font-mono tabular text-muted-foreground">{r.lateDays || "—"}</td>
+                      <td className="px-4 py-3 text-right font-mono tabular text-muted-foreground">{r.timeOffDays || "—"}</td>
+                      <td className="px-4 py-3 text-right font-mono tabular">
+                        {r.unexplainedDays ? (
+                          <Link href="/time-off?tab=absences" className="text-danger-foreground hover:underline" title={`Recommended cut ${naira(r.recommendedCut ?? 0)}`}>
+                            {r.unexplainedDays}
+                            <span className="block text-[11px]">cut {naira(r.recommendedCut ?? 0)}</span>
+                          </Link>
+                        ) : <span className="text-muted-foreground">—</span>}
+                      </td>
                       <td className="px-4 py-3 text-right font-mono tabular">{naira(r.suggestedAmount)}</td>
                       <td className="px-4 py-2 text-right">
                         <Label htmlFor={`pay-${r.internId}`} className="sr-only">Amount to pay {r.firstName} {r.lastName}</Label>
@@ -207,7 +229,7 @@ export default function StipendsPage() {
       </Section>
 
       <p className="text-xs text-muted-foreground">
-        Days worked are days with an accepted or corrected check-in; late days are included. Expected days and full amounts are set on{" "}
+        Days worked are days with an accepted or corrected check-in; late days are included. Approved time off isn't paid automatically: it's at management&apos;s discretion, so add it to &ldquo;To pay&rdquo; if you decide to. Expected days and full amounts are set on{" "}
         <Link href="/configuration?tab=stipends" className="text-primary hover:underline">Configuration</Link>{" "}
         ({report ? `${typeLabel("NYSC_IT")}: ${report.rules.NYSC_IT.days} days, ${naira(report.rules.NYSC_IT.amount)}; ${typeLabel("INTERNSHIP")}: ${report.rules.INTERNSHIP.days} days, ${naira(report.rules.INTERNSHIP.amount)}` : "…"}).
         Suggested = full stipend × days worked ÷ days expected, never more than the full stipend. Changes to &ldquo;To pay&rdquo; aren&apos;t saved; they go into the spreadsheet you download.

@@ -65,6 +65,7 @@ function getPageTitle(pathname: string): string {
     supervisors:   "Supervisors",
     documents:     "Documents",
     stipends:      "Stipends",
+    "time-off":    "Time off",
     evaluations:   "Evaluations",
     exit:          "Exit & Completion",
     notifications: "Notifications",
@@ -77,7 +78,7 @@ function getPageTitle(pathname: string): string {
 const SECTION: Record<string, string> = {
   verification: "People", interns: "People", supervisors: "People", departments: "People",
   onboarding: "Programme", attendance: "Programme", tasks: "Programme", reports: "Programme",
-  evaluations: "Programme", documents: "Programme", exit: "Programme", stipends: "Programme", configuration: "Admin",
+  evaluations: "Programme", documents: "Programme", exit: "Programme", stipends: "Programme", "time-off": "Programme", configuration: "Admin",
 };
 
 // ─── Notification entity link map ─────────────────────────────────────────────
