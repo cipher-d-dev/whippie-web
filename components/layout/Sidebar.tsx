@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Users,
   CalendarDays,
+  CalendarOff,
   CheckSquare,
   FileText,
   BriefcaseBusiness,
@@ -66,6 +67,7 @@ const hrNav: NavGroup[] = [
     label: "Programme",
     items: [
       { label: "Attendance",  href: "/attendance",         icon: CalendarDays },
+      { label: "Time off",    href: "/time-off",           icon: CalendarOff },
       { label: "Tasks",       href: "/tasks",              icon: CheckSquare },
       { label: "Reports",     href: "/reports",            icon: FileText },
       { label: "Evaluations", href: "/evaluations",        icon: Star },
@@ -87,6 +89,7 @@ const supervisorNav: NavGroup[] = [
     items: [
       { label: "Dashboard",     href: "/dashboard",          icon: LayoutDashboard },
       { label: "My interns",    href: "/interns",            icon: Users },
+      { label: "Time off",      href: "/time-off",           icon: CalendarOff },
       { label: "Tasks",         href: "/tasks",              icon: CheckSquare },
       { label: "Reports",       href: "/reports",            icon: FileText },
       { label: "Evaluations",   href: "/evaluations",        icon: Star },

@@ -143,7 +143,12 @@ export type NotificationType =
   | "REPORT_SUBMITTED"
   | "BROADCAST"
   | "FACE_PHOTO_SUBMITTED"
-  | "FACE_PHOTO_REVIEWED";
+  | "FACE_PHOTO_REVIEWED"
+  | "TIME_OFF_REQUESTED"
+  | "TIME_OFF_DECIDED"
+  | "ABSENCE_ALERT"
+  | "QUERY_ISSUED"
+  | "QUERY_ANSWERED";
 
 export interface NotificationObject {
   _id: string;

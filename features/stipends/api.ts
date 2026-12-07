@@ -18,6 +18,12 @@ export interface StipendRow {
   lateDays?: number;
   fullAmount: number;
   suggestedAmount: number;
+  /** Weekdays on approved time off (not counted as worked). */
+  timeOffDays?: number;
+  /** Weekdays missed without approved time off. */
+  unexplainedDays?: number;
+  /** One day's pay × unexplained days (already left out of suggestedAmount). */
+  recommendedCut?: number;
 }
 
 export interface StipendReport {

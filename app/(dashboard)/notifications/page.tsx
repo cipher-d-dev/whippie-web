@@ -40,12 +40,17 @@ const ENTITY_HREF: Partial<Record<NotificationType, (id: string) => string>> = {
   DOCUMENT_UPLOADED:            () => `/documents/generate`,
   REPORT_SUBMITTED:             (id) => `/reports/${id}`,
   BROADCAST:                    () => `/notifications`,
+  TIME_OFF_REQUESTED:           () => `/time-off`,
+  TIME_OFF_DECIDED:             () => `/time-off?tab=requests`,
+  ABSENCE_ALERT:                () => `/time-off?tab=absences`,
+  QUERY_ANSWERED:               () => `/time-off?tab=queries`,
 };
 
 function getEntityHref(n: NotificationObject): string | null {
   const fn = ENTITY_HREF[n.type];
-  if (!fn || !n.relatedEntity?.id) return null;
-  return fn(n.relatedEntity.id);
+  // Links that don't need the entity (fn takes no id) work without one
+  if (!fn || (!n.relatedEntity?.id && fn.length > 0)) return null;
+  return fn(n.relatedEntity?.id ?? "");
 }
 
 function fmtRelative(iso: string): string {
