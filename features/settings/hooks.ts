@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   faceCheck: { enabled: true, threshold: 0.35 },
   allowance: { INTERNSHIP: false, NYSC_IT: true },
   lateAfter: "10:00",
+  holidays: [],
   updatedAt: null,
 };
 
@@ -49,7 +50,9 @@ export function useUpdateSettings() {
     mutationFn: async (input: UpdateSettingsInput) => (await updateSettings(input)).data?.settings ?? DEFAULT_SETTINGS,
     onSuccess: (settings) => {
       qc.setQueryData(SETTINGS_KEY, settings);
-      toast.success("Saved. The new wording shows everywhere straight away.");
+      qc.invalidateQueries({ queryKey: ["absences"] });
+      qc.invalidateQueries({ queryKey: ["stipends"] });
+      toast.success("Saved. It applies everywhere straight away.");
     },
     onError: (err: Error) => toast.error(errorText(err, "Couldn't save. Try again.")),
   });
