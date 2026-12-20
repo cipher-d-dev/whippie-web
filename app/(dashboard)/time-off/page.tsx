@@ -351,7 +351,8 @@ function Absences() {
       <p className="flex items-start gap-2 rounded-lg border bg-card px-4 py-3 text-[13px] text-muted-foreground">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
         <span>
-          Weekdays with no check-in and no approved or pending time off, up to yesterday. Corps members get one free weekday a week for CDS.
+          Weekdays with no check-in and no approved or pending time off, up to yesterday. Corps members get one free weekday a week for CDS, and{" "}
+          <Link href="/configuration?tab=holidays" className="font-medium text-primary hover:underline">public holidays</Link> don&apos;t count.
           You&apos;re notified as new absences appear. The recommended cut is one day&apos;s allowance for each day; the{" "}
           <Link href="/stipends" className="font-medium text-primary hover:underline">Stipends</Link> report already leaves these days out of the suggested amount.
         </span>

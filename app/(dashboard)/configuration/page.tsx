@@ -9,6 +9,7 @@ import { StipendManager } from "@/features/configuration/StipendManager";
 import { FaceCheckManager } from "@/features/configuration/FaceCheckManager";
 import { LabelsManager } from "@/features/configuration/LabelsManager";
 import { HrTeam } from "@/features/configuration/HrTeam";
+import { HolidaysManager } from "@/features/configuration/HolidaysManager";
 import { cn } from "@/lib/utils/cn";
 
 const TABS = [
@@ -16,6 +17,7 @@ const TABS = [
   { key: "labels", label: "Labels & stations" },
   { key: "stipends", label: "Stipends" },
   { key: "face", label: "Check-in" },
+  { key: "holidays", label: "Holidays" },
   { key: "team", label: "HR team" },
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
@@ -66,6 +68,7 @@ export default function ConfigurationPage() {
         {tab === "departments" && <DepartmentsManager />}
         {tab === "stipends" && <StipendManager />}
         {tab === "face" && <FaceCheckManager />}
+        {tab === "holidays" && <HolidaysManager />}
         {tab === "labels" && <LabelsManager />}
         {tab === "team" && <HrTeam />}
       </div>

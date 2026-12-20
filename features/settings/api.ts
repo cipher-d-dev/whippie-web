@@ -11,8 +11,12 @@ export interface AppSettings {
   allowance: { INTERNSHIP: boolean; NYSC_IT: boolean };
   /** Lagos time ("HH:MM") after which a check-in is marked Late. */
   lateAfter: string;
+  /** Days nobody is marked absent (YYYY-MM-DD, Lagos). */
+  holidays: Holiday[];
   updatedAt: string | null;
 }
+
+export interface Holiday { date: string; name: string }
 
 export type UpdateSettingsInput = {
   labels?: Partial<AppSettings["labels"]>;
@@ -21,6 +25,7 @@ export type UpdateSettingsInput = {
   faceCheck?: { enabled?: boolean; threshold?: number };
   allowance?: { INTERNSHIP?: boolean; NYSC_IT?: boolean };
   lateAfter?: string;
+  holidays?: Holiday[];
 };
 
 export function getSettings() {
