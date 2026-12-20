@@ -26,12 +26,13 @@ import { useAuth } from "@/lib/auth/context";
 import { useUnreadCount } from "@/features/notifications/hooks";
 import { usePendingCount } from "@/features/users/hooks";
 import { useChatUnread } from "@/features/chat/hooks";
+import { usePendingTimeOffCount } from "@/features/timeoff/hooks";
 import { WhippieLogo } from "@/components/shared/WhippieLogo";
 import { toast } from "sonner";
 
 // ─── Nav structure ────────────────────────────────────────────────────────────
 
-type BadgeKey = "notifications" | "verification" | "messages";
+type BadgeKey = "notifications" | "verification" | "messages" | "timeOff";
 
 interface NavItem {
   label: string;
@@ -67,7 +68,7 @@ const hrNav: NavGroup[] = [
     label: "Programme",
     items: [
       { label: "Attendance",  href: "/attendance",         icon: CalendarDays },
-      { label: "Time off",    href: "/time-off",           icon: CalendarOff },
+      { label: "Time off",    href: "/time-off",           icon: CalendarOff, badge: "timeOff" },
       { label: "Tasks",       href: "/tasks",              icon: CheckSquare },
       { label: "Reports",     href: "/reports",            icon: FileText },
       { label: "Evaluations", href: "/evaluations",        icon: Star },
@@ -117,12 +118,14 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const unreadCount  = useUnreadCount().data ?? 0;
   const pendingCount = usePendingCount().data ?? 0;
   const chatUnread   = useChatUnread(!!user).data ?? 0;
+  const timeOffCount = usePendingTimeOffCount(isHR).data ?? 0;
 
   const groups = isHR ? hrNav : supervisorNav;
   const counts: Record<BadgeKey, number> = {
     notifications: unreadCount,
     verification: isHR ? pendingCount : 0,
     messages: chatUnread,
+    timeOff: isHR ? timeOffCount : 0,
   };
 
   const handleLogout = async () => {
@@ -182,7 +185,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                       {count > 0 && (
                         <span
                           className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 font-mono text-[11px] font-medium text-primary-foreground"
-                          aria-label={`${count} ${item.badge === "verification" ? "waiting" : item.badge === "messages" ? "unread chats" : "unread"}`}
+                          aria-label={`${count} ${item.badge === "verification" ? "waiting" : item.badge === "timeOff" ? "time-off requests waiting" : item.badge === "messages" ? "unread chats" : "unread"}`}
                         >
                           {count > 99 ? "99+" : count}
                         </span>
