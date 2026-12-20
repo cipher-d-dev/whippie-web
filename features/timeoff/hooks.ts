@@ -9,6 +9,18 @@ export function useTimeOff(status?: api.TimeOffStatus) {
   return useQuery({ queryKey: ["time-off", status ?? "all"], queryFn: async () => (await api.listTimeOff(status)).data });
 }
 
+/** Sidebar badge: requests waiting for HR. Shares the cache with the Time off tab, so deciding one updates it. */
+export function usePendingTimeOffCount(enabled: boolean) {
+  return useQuery({
+    queryKey: ["time-off", "PENDING"],
+    queryFn: async () => (await api.listTimeOff("PENDING")).data,
+    select: (page) => page?.total ?? 0,
+    enabled,
+    staleTime: 60 * 1000,
+    refetchInterval: 60 * 1000,
+  });
+}
+
 export function useAbsences(from: string, to: string, enabled = true) {
   return useQuery({ queryKey: ["absences", from, to], queryFn: async () => (await api.getAbsences(from, to)).data, enabled });
 }
