@@ -21,6 +21,18 @@ export function usePendingTimeOffCount(enabled: boolean) {
   });
 }
 
+/** Sidebar badge: queries the intern has answered, waiting for HR's outcome. */
+export function useAnsweredQueryCount(enabled: boolean) {
+  return useQuery({
+    queryKey: ["queries", "ANSWERED"],
+    queryFn: async () => (await api.listQueries("ANSWERED")).data,
+    select: (page) => page?.total ?? 0,
+    enabled,
+    staleTime: 60 * 1000,
+    refetchInterval: 60 * 1000,
+  });
+}
+
 export function useAbsences(from: string, to: string, enabled = true) {
   return useQuery({ queryKey: ["absences", from, to], queryFn: async () => (await api.getAbsences(from, to)).data, enabled });
 }
